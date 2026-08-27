@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Real cat sprite frames from RunCat 365 (Apache-2.0) - see NOTICE.md.
+         Embedding them means the published app is still a single .exe with
+         no loose Assets folder to ship alongside it. -->
+    <None Remove="Assets\Cat\*.png" />
+    <EmbeddedResource Include="Assets\Cat\*.png" />
+  </ItemGroup>
+
+</Project>
