@@ -32,30 +32,33 @@ public sealed class TrayCatApplication : IDisposable
     private int _frameIndex;
     private StatsForm? _statsForm;
     private readonly ContextMenuStrip _contextMenu;
-    private readonly System.Windows.Forms.Timer _rightClickTimer;
     private DateTime _lastRightClick = DateTime.MinValue;
     private bool _suppressNextTrayLeftClick;
+    private bool _cancelNextContextMenu;
+
+    /// <summary>Raised when the user chooses Exit from the tray menu.</summary>
+    public event EventHandler? ShutdownRequested;
 
     public TrayCatApplication()
     {
         _contextMenu = BuildContextMenu();
-        _rightClickTimer = new System.Windows.Forms.Timer();
-        _rightClickTimer.Tick += (_, _) =>
+        _contextMenu.Opening += (_, e) =>
         {
-            _rightClickTimer.Stop();
-            _contextMenu.Show(Cursor.Position);
-            _lastRightClick = DateTime.MinValue;
+            if (_cancelNextContextMenu)
+            {
+                e.Cancel = true;
+                _cancelNextContextMenu = false;
+            }
         };
 
         _trayIcon = new NotifyIcon
         {
             Icon = CatIconFactory.GetFrame(0),
             Text = "Cat Task Runner - starting up...",
-            Visible = true
+            Visible = true,
+            ContextMenuStrip = _contextMenu
         };
 
-        // Left-click opens stats; right-click is handled manually so we can
-        // distinguish single click (menu) from double click (color toggle).
         _trayIcon.MouseClick += OnTrayIconMouseClick;
 
         _metricsTimer = new System.Windows.Forms.Timer { Interval = (int)MetricsInterval.TotalMilliseconds };
@@ -75,14 +78,43 @@ public sealed class TrayCatApplication : IDisposable
     {
         var menu = new ContextMenuStrip();
         menu.Items.Add("Show Stats", null, (_, _) => ShowStatsWindow());
-        menu.Items.Add("Exit", null, (_, _) => Application.Exit());
+        menu.Items.Add("Exit", null, (_, _) => BeginShutdown());
         return menu;
     }
 
     /// <summary>
-    /// Left-click toggles the stats bubble. Right-click shows the menu after
-    /// a short delay; if a second right-click lands within the double-click
-    /// window, the cat color toggles instead.
+    /// Defers shutdown until after the context menu finishes closing.
+    /// Calling shutdown directly from a menu click handler often fails.
+    /// </summary>
+    private void BeginShutdown()
+    {
+        var timer = new System.Windows.Forms.Timer { Interval = 100 };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            timer.Dispose();
+            RequestShutdown();
+        };
+        timer.Start();
+    }
+
+    /// <summary>Closes open UI and ends the application message loop.</summary>
+    private void RequestShutdown()
+    {
+        if (_statsForm is { IsDisposed: false })
+        {
+            _statsForm.Close();
+            _statsForm.Dispose();
+            _statsForm = null;
+        }
+
+        _trayIcon.Visible = false;
+        ShutdownRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// Left-click toggles the stats bubble. Double right-click toggles cat
+    /// color; single right-click shows the tray context menu.
     /// </summary>
     private void OnTrayIconMouseClick(object? sender, MouseEventArgs e)
     {
@@ -106,7 +138,8 @@ public sealed class TrayCatApplication : IDisposable
         DateTime now = DateTime.UtcNow;
         if ((now - _lastRightClick).TotalMilliseconds <= SystemInformation.DoubleClickTime)
         {
-            _rightClickTimer.Stop();
+            _cancelNextContextMenu = true;
+            _contextMenu.Close();
             CatIconFactory.ToggleColor();
             _trayIcon.Icon = CatIconFactory.GetFrame(_frameIndex);
             _lastRightClick = DateTime.MinValue;
@@ -114,9 +147,6 @@ public sealed class TrayCatApplication : IDisposable
         }
 
         _lastRightClick = now;
-        _rightClickTimer.Stop();
-        _rightClickTimer.Interval = SystemInformation.DoubleClickTime;
-        _rightClickTimer.Start();
     }
 
     /// <summary>Opens or closes the stats bubble anchored to where the user clicked.</summary>
@@ -177,10 +207,8 @@ public sealed class TrayCatApplication : IDisposable
     {
         _metricsTimer.Stop();
         _animationTimer.Stop();
-        _rightClickTimer.Stop();
         _metricsTimer.Dispose();
         _animationTimer.Dispose();
-        _rightClickTimer.Dispose();
         _contextMenu.Dispose();
 
         _statsForm?.Close();

@@ -1,3 +1,49 @@
+# Build output
 bin/
 obj/
+publish/
+
+# Visual Studio / Rider
+.vs/
 *.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+
+# VS Code (keep shared settings if added later)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Test / coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+
+# Logs and local env
+*.log
+.env
+.env.*
+
+# Publish artifacts accidentally copied to root
+*.exe
+*.dll
+*.pdb
+!Assets/**

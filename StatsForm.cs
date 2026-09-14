@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using CatTaskRunner.Models;
@@ -24,6 +25,10 @@ public sealed class StatsForm : Form
     private static readonly Color TextSecondary = Color.FromArgb(255, 168, 176, 190);
     private static readonly Color TrackColor = Color.FromArgb(35, 255, 255, 255);
     private static readonly Color DividerColor = Color.FromArgb(28, 255, 255, 255);
+    private static readonly Color VersionColor = Color.FromArgb(255, 110, 118, 132);
+
+    private static readonly string VersionText = FormatVersion(
+        Assembly.GetExecutingAssembly().GetName().Version);
 
     private readonly SystemMonitor _systemMonitor;
     private readonly System.Windows.Forms.Timer _refreshTimer;
@@ -70,6 +75,17 @@ public sealed class StatsForm : Form
             _refreshTimer.Stop();
             _dismissFilter.Dispose();
         };
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            const int WS_EX_TOOLWINDOW = 0x00000080;
+            var cp = base.CreateParams;
+            cp.ExStyle |= WS_EX_TOOLWINDOW;
+            return cp;
+        }
     }
 
     private void PositionAboveAnchor()
@@ -155,9 +171,11 @@ public sealed class StatsForm : Form
 
         using var labelFont = new Font("Segoe UI", 8.25f);
         using var valueFont = new Font("Segoe UI Semibold", 8.25f, FontStyle.Bold);
+        using var versionFont = new Font("Segoe UI", 6.75f);
         using var dividerPen = new Pen(DividerColor, 1f);
         using var labelBrush = new SolidBrush(TextSecondary);
         using var valueBrush = new SolidBrush(TextPrimary);
+        using var versionBrush = new SolidBrush(VersionColor);
 
         int x = card.X + InnerPadding;
         int y = card.Y + InnerPadding;
@@ -187,7 +205,13 @@ public sealed class StatsForm : Form
         y += 18;
 
         DrawStateBadge(g, x, y, _state, labelFont, valueFont, labelBrush);
+
+        var versionSize = g.MeasureString(VersionText, versionFont);
+        g.DrawString(VersionText, versionFont, versionBrush, x + innerWidth - versionSize.Width, y + 1);
     }
+
+    private static string FormatVersion(Version? version) =>
+        version is null ? "v1.0.0" : $"v{version.Major}.{version.Minor}.{version.Build}";
 
     private static (string Label, string Value) FormatPower(SystemStats stats)
     {
