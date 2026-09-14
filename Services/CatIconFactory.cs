@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.Reflection;
 
 namespace CatTaskRunner.Services;
@@ -17,19 +18,25 @@ public static class CatIconFactory
 {
     public const int FrameCount = 5;
 
-    // The frames are static art, so we decode + convert each one to an
-    // Icon exactly once and hand out the same cached instances forever,
-    // instead of re-creating a native icon handle on every animation tick.
-    private static readonly Icon[] Frames = LoadFrames();
+    private static bool _useInverted;
+
+    // Black (original) and white (inverted) variants, each cached forever.
+    private static readonly Icon[][] FrameSets = [LoadFrames(invert: false), LoadFrames(invert: true)];
+
+    /// <summary>Whether the inverted (white) sprite set is currently active.</summary>
+    public static bool IsInverted => _useInverted;
+
+    /// <summary>Swaps between the default black cat and the inverted white cat.</summary>
+    public static void ToggleColor() => _useInverted = !_useInverted;
 
     /// <summary>Gets the cached icon for a given frame (wraps around if out of range).</summary>
     public static Icon GetFrame(int frameIndex)
     {
         int index = ((frameIndex % FrameCount) + FrameCount) % FrameCount;
-        return Frames[index];
+        return FrameSets[_useInverted ? 1 : 0][index];
     }
 
-    private static Icon[] LoadFrames()
+    private static Icon[] LoadFrames(bool invert)
     {
         Assembly assembly = typeof(CatIconFactory).Assembly;
         var frames = new Icon[FrameCount];
@@ -40,11 +47,34 @@ public static class CatIconFactory
             using Stream stream = assembly.GetManifestResourceStream(resourceName)
                 ?? throw new InvalidOperationException($"Missing embedded cat sprite: {resourceName}");
 
-            using var bitmap = new Bitmap(stream);
+            using var original = new Bitmap(stream);
+            using Bitmap bitmap = invert ? InvertBitmap(original) : new Bitmap(original);
             frames[i] = IconFromBitmap(bitmap);
         }
 
         return frames;
+    }
+
+    /// <summary>Inverts RGB on every non-transparent pixel (black cat → white cat).</summary>
+    private static Bitmap InvertBitmap(Bitmap original)
+    {
+        var inverted = new Bitmap(original.Width, original.Height, PixelFormat.Format32bppArgb);
+
+        for (int y = 0; y < original.Height; y++)
+        {
+            for (int x = 0; x < original.Width; x++)
+            {
+                Color pixel = original.GetPixel(x, y);
+                if (pixel.A == 0)
+                {
+                    continue;
+                }
+
+                inverted.SetPixel(x, y, Color.FromArgb(pixel.A, 255 - pixel.R, 255 - pixel.G, 255 - pixel.B));
+            }
+        }
+
+        return inverted;
     }
 
     private static Icon IconFromBitmap(Bitmap bitmap)

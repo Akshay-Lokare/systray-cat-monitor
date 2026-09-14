@@ -2,8 +2,7 @@ namespace CatTaskRunner.Models;
 
 /// <summary>
 /// The three animation states the cat can be in. Each one maps to a
-/// different pose in <see cref="CatTaskRunner.Controls.CatSprite"/> and a
-/// different movement speed in the main window.
+/// different animation speed and is shown in the stats popup.
 /// </summary>
 public enum CatState
 {

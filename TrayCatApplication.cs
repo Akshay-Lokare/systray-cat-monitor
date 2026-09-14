@@ -15,7 +15,9 @@ namespace CatTaskRunner;
 ///      only thing that changes when the state changes - that's what makes
 ///      the same frames look like a slow walk vs. a fast sprint.
 ///
-/// There is no visible window; the tray icon is the entire UI.
+/// Left-clicking the tray icon opens a small stats popup. Right-click shows
+/// a context menu with the same option plus Exit. Double right-click toggles
+/// the cat between black and white.
 /// </summary>
 public sealed class TrayCatApplication : IDisposable
 {
@@ -28,16 +30,33 @@ public sealed class TrayCatApplication : IDisposable
 
     private CatState _currentState = CatState.Walk;
     private int _frameIndex;
+    private StatsForm? _statsForm;
+    private readonly ContextMenuStrip _contextMenu;
+    private readonly System.Windows.Forms.Timer _rightClickTimer;
+    private DateTime _lastRightClick = DateTime.MinValue;
+    private bool _suppressNextTrayLeftClick;
 
     public TrayCatApplication()
     {
+        _contextMenu = BuildContextMenu();
+        _rightClickTimer = new System.Windows.Forms.Timer();
+        _rightClickTimer.Tick += (_, _) =>
+        {
+            _rightClickTimer.Stop();
+            _contextMenu.Show(Cursor.Position);
+            _lastRightClick = DateTime.MinValue;
+        };
+
         _trayIcon = new NotifyIcon
         {
             Icon = CatIconFactory.GetFrame(0),
             Text = "Cat Task Runner - starting up...",
-            Visible = true,
-            ContextMenuStrip = BuildContextMenu()
+            Visible = true
         };
+
+        // Left-click opens stats; right-click is handled manually so we can
+        // distinguish single click (menu) from double click (color toggle).
+        _trayIcon.MouseClick += OnTrayIconMouseClick;
 
         _metricsTimer = new System.Windows.Forms.Timer { Interval = (int)MetricsInterval.TotalMilliseconds };
         _metricsTimer.Tick += (_, _) => RefreshLoad();
@@ -52,20 +71,82 @@ public sealed class TrayCatApplication : IDisposable
         RefreshLoad();
     }
 
-    private static ContextMenuStrip BuildContextMenu()
+    private ContextMenuStrip BuildContextMenu()
     {
         var menu = new ContextMenuStrip();
+        menu.Items.Add("Show Stats", null, (_, _) => ShowStatsWindow());
         menu.Items.Add("Exit", null, (_, _) => Application.Exit());
         return menu;
     }
 
+    /// <summary>
+    /// Left-click toggles the stats bubble. Right-click shows the menu after
+    /// a short delay; if a second right-click lands within the double-click
+    /// window, the cat color toggles instead.
+    /// </summary>
+    private void OnTrayIconMouseClick(object? sender, MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left)
+        {
+            if (_suppressNextTrayLeftClick)
+            {
+                _suppressNextTrayLeftClick = false;
+                return;
+            }
+
+            ToggleStatsWindow(Cursor.Position);
+            return;
+        }
+
+        if (e.Button != MouseButtons.Right)
+        {
+            return;
+        }
+
+        DateTime now = DateTime.UtcNow;
+        if ((now - _lastRightClick).TotalMilliseconds <= SystemInformation.DoubleClickTime)
+        {
+            _rightClickTimer.Stop();
+            CatIconFactory.ToggleColor();
+            _trayIcon.Icon = CatIconFactory.GetFrame(_frameIndex);
+            _lastRightClick = DateTime.MinValue;
+            return;
+        }
+
+        _lastRightClick = now;
+        _rightClickTimer.Stop();
+        _rightClickTimer.Interval = SystemInformation.DoubleClickTime;
+        _rightClickTimer.Start();
+    }
+
+    /// <summary>Opens or closes the stats bubble anchored to where the user clicked.</summary>
+    private void ToggleStatsWindow(Point anchor)
+    {
+        if (_statsForm is { IsDisposed: false, Visible: true })
+        {
+            _statsForm.Close();
+            return;
+        }
+
+        _statsForm?.Dispose();
+        _statsForm = new StatsForm(_systemMonitor, anchor);
+        _statsForm.DismissedByOutsideClick += () => _suppressNextTrayLeftClick = true;
+        _statsForm.FormClosed += (_, _) => _statsForm = null;
+        _statsForm.Show();
+    }
+
+    private void ShowStatsWindow() => ToggleStatsWindow(Cursor.Position);
+
     /// <summary>Reads CPU/RAM, updates the tooltip, and switches gait speed if the state changed.</summary>
     private void RefreshLoad()
     {
-        SystemLoad load = _systemMonitor.GetCurrentLoad();
-        CatState newState = CatStateCalculator.FromLoad(load);
+        SystemStats stats = _systemMonitor.GetCurrentStats();
+        CatState newState = CatStateCalculator.FromLoad(stats);
 
-        _trayIcon.Text = $"Cat Task Runner\nCPU {load.CpuPercent:F0}%  RAM {load.RamPercent:F0}%  \u2022 {newState}";
+        _trayIcon.Text =
+            $"Cat Task Runner\n" +
+            $"CPU {stats.CpuPercent:F0}%  RAM {stats.RamPercent:F0}%  Disk {stats.DiskPercent:F0}%\n" +
+            $"{newState}";
 
         if (newState != _currentState)
         {
@@ -96,8 +177,14 @@ public sealed class TrayCatApplication : IDisposable
     {
         _metricsTimer.Stop();
         _animationTimer.Stop();
+        _rightClickTimer.Stop();
         _metricsTimer.Dispose();
         _animationTimer.Dispose();
+        _rightClickTimer.Dispose();
+        _contextMenu.Dispose();
+
+        _statsForm?.Close();
+        _statsForm?.Dispose();
 
         // Don't dispose _trayIcon.Icon here - it's one of the shared,
         // cached frames from CatIconFactory, not something this class owns.
