@@ -1,4 +1,4 @@
-namespace CatTaskRunner.Models;
+namespace MeowMeter.Models;
 
 /// <summary>
 /// The three animation states the cat can be in. Each one maps to a

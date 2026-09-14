@@ -1,9 +1,9 @@
 using System.Drawing;
 using System.Windows.Forms;
-using CatTaskRunner.Models;
-using CatTaskRunner.Services;
+using MeowMeter.Models;
+using MeowMeter.Services;
 
-namespace CatTaskRunner;
+namespace MeowMeter;
 
 /// <summary>
 /// Owns the system tray icon and the two independent timers that drive it:
@@ -54,7 +54,7 @@ public sealed class TrayCatApplication : IDisposable
         _trayIcon = new NotifyIcon
         {
             Icon = CatIconFactory.GetFrame(0),
-            Text = "Cat Task Runner - starting up...",
+            Text = "MeowMeter - starting up...",
             Visible = true,
             ContextMenuStrip = _contextMenu
         };
@@ -174,7 +174,7 @@ public sealed class TrayCatApplication : IDisposable
         CatState newState = CatStateCalculator.FromLoad(stats);
 
         _trayIcon.Text =
-            $"Cat Task Runner\n" +
+            $"MeowMeter\n" +
             $"CPU {stats.CpuPercent:F0}%  RAM {stats.RamPercent:F0}%  Disk {stats.DiskPercent:F0}%\n" +
             $"{newState}";
 

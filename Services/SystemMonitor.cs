@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
-using CatTaskRunner.Models;
+using MeowMeter.Models;
 
-namespace CatTaskRunner.Services;
+namespace MeowMeter.Services;
 
 /// <summary>
 /// Reads live system metrics straight from the Win32 API (plus a couple of

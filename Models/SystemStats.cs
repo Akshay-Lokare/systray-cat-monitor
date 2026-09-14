@@ -1,4 +1,4 @@
-namespace CatTaskRunner.Models;
+namespace MeowMeter.Models;
 
 /// <summary>
 /// A full snapshot of system usage for the stats bubble and tray tooltip.

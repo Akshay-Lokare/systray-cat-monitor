@@ -1,7 +1,7 @@
 using System.Drawing;
 using System.Runtime.InteropServices;
 
-namespace CatTaskRunner.Services;
+namespace MeowMeter.Services;
 
 /// <summary>
 /// Small Win32 interop helpers.

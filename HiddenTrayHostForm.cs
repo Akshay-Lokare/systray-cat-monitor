@@ -1,4 +1,4 @@
-namespace CatTaskRunner;
+namespace MeowMeter;
 
 /// <summary>
 /// Invisible form that owns the application message loop without appearing

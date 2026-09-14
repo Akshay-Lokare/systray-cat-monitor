@@ -1,4 +1,4 @@
-namespace CatTaskRunner.Services;
+namespace MeowMeter.Services;
 
 /// <summary>Turns raw byte counts and durations into human-readable strings.</summary>
 public static class ByteFormatter

@@ -1,4 +1,4 @@
-# Systray Cat Monitor — Documentation
+# MeowMeter — Documentation
 
 A lightweight Windows app that shows a running cat in your system tray. The cat speeds up when your computer is under load, and you can click it to see live system stats.
 
@@ -90,7 +90,7 @@ Lower interval = faster animation.
 | `Models/SystemStats.cs` | Data record for one metrics snapshot |
 | `Models/CatState.cs` | Enum: Walk, Run, Sprint |
 | `Assets/Cat/*.png` | 5 animation frames (RunCat 365 art) |
-| `CatTaskRunner.csproj` | Project config; `<Version>` for the card label |
+| `MeowMeter.csproj` | Project config; `<Version>` for the card label |
 
 ---
 
@@ -248,7 +248,7 @@ On a desktop without a battery, **"Plugged in"** is always shown — that is nor
 ### Footer
 
 - **"The cat is walking / running / sprinting"** — current animation state (colored text)
-- **Version number** (e.g. `v1.0.0`) — from `CatTaskRunner.csproj`, bottom-right of the card
+- **Version number** (e.g. `v1.0.1`) — from `MeowMeter.csproj`, bottom-right of the card
 
 ---
 
@@ -334,10 +334,10 @@ dotnet publish -c Release -r win-x64 --self-contained true `
   -o publish/win-x64
 ```
 
-Upload `publish/win-x64/CatTaskRunner.exe` to GitHub Releases.
+Upload `publish/win-x64/MeowMeter.exe` to GitHub Releases.
 
 ### Bump version
-Edit `CatTaskRunner.csproj`:
+Edit `MeowMeter.csproj`:
 ```xml
 <Version>1.0.1</Version>
 ```

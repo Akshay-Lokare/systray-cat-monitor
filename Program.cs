@@ -1,6 +1,6 @@
 using System.Windows.Forms;
 
-namespace CatTaskRunner;
+namespace MeowMeter;
 
 internal static class Program
 {

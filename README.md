@@ -1,4 +1,4 @@
-# Systray Cat Monitor
+# MeowMeter
 
 A small cat that lives in your Windows system tray and runs faster when your PC is busy. Inspired by [RunCat 365](https://github.com/runcat-dev/RunCat365).
 
@@ -7,7 +7,7 @@ A small cat that lives in your Windows system tray and runs faster when your PC 
 ## Download
 
 1. Go to **[Releases](https://github.com/Akshay-Lokare/systray-cat-monitor/releases)**
-2. Download `CatTaskRunner.exe`
+2. Download `MeowMeter.exe`
 3. Run it — no install needed
 
 > Windows may show a SmartScreen warning for unsigned apps. Click **More info** → **Run anyway**.
@@ -25,7 +25,7 @@ Requires [.NET 9 SDK](https://dotnet.microsoft.com/download).
 Or manually:
 
 ```powershell
-Stop-Process -Name CatTaskRunner -Force -ErrorAction SilentlyContinue
+Stop-Process -Name MeowMeter -Force -ErrorAction SilentlyContinue
 dotnet run
 ```
 

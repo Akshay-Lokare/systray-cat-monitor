@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Reflection;
 
-namespace CatTaskRunner.Services;
+namespace MeowMeter.Services;
 
 /// <summary>
 /// Loads the real RunCat 365 running-cat sprite frames (embedded as
@@ -43,7 +43,7 @@ public static class CatIconFactory
 
         for (int i = 0; i < FrameCount; i++)
         {
-            string resourceName = $"CatTaskRunner.Assets.Cat.cat_{i}.png";
+            string resourceName = $"MeowMeter.Assets.Cat.cat_{i}.png";
             using Stream stream = assembly.GetManifestResourceStream(resourceName)
                 ?? throw new InvalidOperationException($"Missing embedded cat sprite: {resourceName}");
 

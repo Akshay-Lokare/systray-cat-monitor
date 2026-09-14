@@ -3,10 +3,10 @@ using System.Drawing.Drawing2D;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using CatTaskRunner.Models;
-using CatTaskRunner.Services;
+using MeowMeter.Models;
+using MeowMeter.Services;
 
-namespace CatTaskRunner;
+namespace MeowMeter;
 
 /// <summary>
 /// A small, borderless stats card that pops up above the tray cat.
@@ -211,7 +211,7 @@ public sealed class StatsForm : Form
     }
 
     private static string FormatVersion(Version? version) =>
-        version is null ? "v1.0.0" : $"v{version.Major}.{version.Minor}.{version.Build}";
+        version is null ? "v1.0.1" : $"v{version.Major}.{version.Minor}.{version.Build}";
 
     private static (string Label, string Value) FormatPower(SystemStats stats)
     {

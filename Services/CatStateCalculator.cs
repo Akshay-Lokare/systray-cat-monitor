@@ -1,6 +1,6 @@
-using CatTaskRunner.Models;
+using MeowMeter.Models;
 
-namespace CatTaskRunner.Services;
+namespace MeowMeter.Services;
 
 /// <summary>
 /// Turns a raw <see cref="SystemStats"/> reading into one of the three cat
