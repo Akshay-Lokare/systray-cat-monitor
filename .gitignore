@@ -42,8 +42,15 @@ Desktop.ini
 .env
 .env.*
 
-# Publish artifacts accidentally copied to root
+# Binaries accidentally copied outside bin/obj/publish (sprites in Assets/Cat are .png)
 *.exe
 *.dll
 *.pdb
-!Assets/**
+
+# Draft / generated artwork (shipped sprites live in Assets/Cat/*.png only)
+Assets/**/*.jpg
+Assets/**/*.jpeg
+Assets/Icons/
+
+# Cursor local workspace state (if present inside the repo)
+.cursor/

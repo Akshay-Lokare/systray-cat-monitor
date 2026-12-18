@@ -20,12 +20,18 @@ public sealed class StatsForm : Form
     private const int CardMargin = 6;
     private const int InnerPadding = 16;
 
-    private static readonly Color Accent = Color.FromArgb(255, 72, 209, 196);
-    private static readonly Color TextPrimary = Color.FromArgb(255, 240, 242, 245);
-    private static readonly Color TextSecondary = Color.FromArgb(255, 168, 176, 190);
-    private static readonly Color TrackColor = Color.FromArgb(35, 255, 255, 255);
-    private static readonly Color DividerColor = Color.FromArgb(28, 255, 255, 255);
-    private static readonly Color VersionColor = Color.FromArgb(255, 110, 118, 132);
+    private const string UiFontFamily = "Segoe UI";
+
+    private static readonly Color TextPrimary = Color.FromArgb(255, 218, 221, 228);
+    private static readonly Color TextSecondary = Color.FromArgb(255, 124, 130, 142);
+    private static readonly Color TrackColor = Color.FromArgb(255, 48, 52, 62);
+    private static readonly Color DividerColor = Color.FromArgb(255, 42, 46, 54);
+    private static readonly Color VersionColor = Color.FromArgb(255, 102, 108, 120);
+    private static readonly Color CardFill = Color.FromArgb(255, 28, 30, 36);
+    private static readonly Color CpuBar = Color.FromArgb(255, 224, 122, 95);
+    private static readonly Color MemoryBar = Color.FromArgb(255, 91, 143, 239);
+    private static readonly Color StorageBar = Color.FromArgb(255, 107, 163, 104);
+    private static readonly Color AccentTitle = Color.FromArgb(255, 91, 122, 214);
 
     private static readonly string VersionText = FormatVersion(
         Assembly.GetExecutingAssembly().GetName().Version);
@@ -124,7 +130,7 @@ public sealed class StatsForm : Form
     private GraphicsPath CreateVisibleContentPath()
     {
         var card = new Rectangle(CardMargin, 0, Width - CardMargin * 2, Height - TailHeight - 2);
-        GraphicsPath path = RoundedRect(card, 14);
+        GraphicsPath path = RoundedRect(card, 16);
 
         int cx = Width / 2;
         int top = card.Bottom - 1;
@@ -169,12 +175,12 @@ public sealed class StatsForm : Form
         DrawCard(g, card);
         DrawTail(g, card);
 
-        using var labelFont = new Font("Segoe UI", 8.25f);
-        using var valueFont = new Font("Segoe UI Semibold", 8.25f, FontStyle.Bold);
-        using var versionFont = new Font("Segoe UI", 6.75f);
+        using var labelFont = new Font(UiFontFamily, 8.25f, FontStyle.Regular);
+        using var valueFont = new Font(UiFontFamily, 8.25f, FontStyle.Regular);
+        using var versionFont = new Font(UiFontFamily, 6.75f, FontStyle.Regular);
         using var dividerPen = new Pen(DividerColor, 1f);
-        using var labelBrush = new SolidBrush(TextSecondary);
-        using var valueBrush = new SolidBrush(TextPrimary);
+        using var labelBrush = new SolidBrush(TextPrimary);
+        using var valueBrush = new SolidBrush(TextSecondary);
         using var versionBrush = new SolidBrush(VersionColor);
 
         int x = card.X + InnerPadding;
@@ -182,9 +188,9 @@ public sealed class StatsForm : Form
         int innerWidth = card.Width - InnerPadding * 2;
 
         // Primary metrics: percentage rows with progress bars.
-        y = DrawBarRow(g, "CPU", _stats.CpuPercent, x, y, innerWidth, labelFont, valueFont, labelBrush, valueBrush);
-        y = DrawBarRow(g, "Memory", _stats.RamPercent, x, y, innerWidth, labelFont, valueFont, labelBrush, valueBrush);
-        y = DrawBarRow(g, "Storage", _stats.DiskPercent, x, y, innerWidth, labelFont, valueFont, labelBrush, valueBrush);
+        y = DrawBarRow(g, "CPU", _stats.CpuPercent, x, y, innerWidth, labelFont, valueFont, labelBrush, valueBrush, CpuBar);
+        y = DrawBarRow(g, "Memory", _stats.RamPercent, x, y, innerWidth, labelFont, valueFont, labelBrush, valueBrush, MemoryBar);
+        y = DrawBarRow(g, "Storage", _stats.DiskPercent, x, y, innerWidth, labelFont, valueFont, labelBrush, valueBrush, StorageBar);
 
         y += 4;
         g.DrawLine(dividerPen, x, y, x + innerWidth, y);
@@ -211,7 +217,7 @@ public sealed class StatsForm : Form
     }
 
     private static string FormatVersion(Version? version) =>
-        version is null ? "v1.0.1" : $"v{version.Major}.{version.Minor}.{version.Build}";
+        version is null ? "v2.0.0" : $"v{version.Major}.{version.Minor}.{version.Build}";
 
     private static (string Label, string Value) FormatPower(SystemStats stats)
     {
@@ -226,7 +232,7 @@ public sealed class StatsForm : Form
     /// <summary>Draws a "Label  value%" line followed by a thin progress bar. Returns the next Y.</summary>
     private static int DrawBarRow(
         Graphics g, string label, double percent, int x, int y, int width,
-        Font labelFont, Font valueFont, Brush labelBrush, Brush valueBrush)
+        Font labelFont, Font valueFont, Brush labelBrush, Brush valueBrush, Color barColor)
     {
         string valueText = $"{percent:F0}%";
         var valueSize = g.MeasureString(valueText, valueFont);
@@ -235,16 +241,16 @@ public sealed class StatsForm : Form
         g.DrawString(valueText, valueFont, valueBrush, x + width - valueSize.Width, y - 1);
 
         int barY = y + 22;
-        var track = new Rectangle(x, barY, width, 4);
+        var track = new Rectangle(x, barY, width, 6);
         using var trackBrush = new SolidBrush(TrackColor);
-        using var fillBrush = new SolidBrush(Accent);
-        using var trackPath = RoundedRect(track, 2);
+        using var fillBrush = new SolidBrush(barColor);
+        using var trackPath = RoundedRect(track, 3);
         g.FillPath(trackBrush, trackPath);
 
         int fillWidth = (int)(width * Math.Clamp(percent, 0, 100) / 100.0);
         if (fillWidth > 0)
         {
-            using var fillPath = RoundedRect(new Rectangle(x, barY, fillWidth, 4), 2);
+            using var fillPath = RoundedRect(new Rectangle(x, barY, fillWidth, 6), 3);
             g.FillPath(fillBrush, fillPath);
         }
 
@@ -271,9 +277,9 @@ public sealed class StatsForm : Form
     {
         Color stateColor = state switch
         {
-            CatState.Sprint => Color.FromArgb(255, 160, 130),
-            CatState.Run => Color.FromArgb(255, 210, 120),
-            _ => Accent
+            CatState.Sprint => Color.FromArgb(255, 196, 88, 58),
+            CatState.Run => Color.FromArgb(255, 214, 142, 52),
+            _ => AccentTitle
         };
 
         string stateWord = state switch
@@ -293,19 +299,17 @@ public sealed class StatsForm : Form
 
     private static void DrawShadow(Graphics g, Rectangle card)
     {
-        var shadow = new Rectangle(card.X + 2, card.Y + 4, card.Width, card.Height);
-        using var path = RoundedRect(shadow, 14);
-        using var brush = new SolidBrush(Color.FromArgb(70, 0, 0, 0));
+        var shadow = new Rectangle(card.X + 1, card.Y + 3, card.Width, card.Height);
+        using var path = RoundedRect(shadow, 16);
+        using var brush = new SolidBrush(Color.FromArgb(72, 0, 0, 0));
         g.FillPath(brush, path);
     }
 
     private static void DrawCard(Graphics g, Rectangle card)
     {
-        using var path = RoundedRect(card, 14);
-        using var fill = new SolidBrush(Color.FromArgb(238, 26, 27, 31));
-        using var border = new Pen(Color.FromArgb(45, 255, 255, 255), 1f);
+        using var path = RoundedRect(card, 16);
+        using var fill = new SolidBrush(CardFill);
         g.FillPath(fill, path);
-        g.DrawPath(border, path);
     }
 
     private void DrawTail(Graphics g, Rectangle card)
@@ -320,10 +324,8 @@ public sealed class StatsForm : Form
             new(cx, top + TailHeight)
         ];
 
-        using var fill = new SolidBrush(Color.FromArgb(238, 26, 27, 31));
-        using var border = new Pen(Color.FromArgb(45, 255, 255, 255), 1f);
+        using var fill = new SolidBrush(CardFill);
         g.FillPolygon(fill, tail);
-        g.DrawPolygon(border, tail);
     }
 
     private static GraphicsPath RoundedRect(Rectangle bounds, int radius)

@@ -31,6 +31,7 @@ public sealed class TrayCatApplication : IDisposable
     private CatState _currentState = CatState.Walk;
     private int _frameIndex;
     private StatsForm? _statsForm;
+    private AppsForm? _appsForm;
     private readonly ContextMenuStrip _contextMenu;
     private DateTime _lastRightClick = DateTime.MinValue;
     private bool _suppressNextTrayLeftClick;
@@ -78,6 +79,7 @@ public sealed class TrayCatApplication : IDisposable
     {
         var menu = new ContextMenuStrip();
         menu.Items.Add("Show Stats", null, (_, _) => ShowStatsWindow());
+        menu.Items.Add("Show Apps", null, (_, _) => ToggleAppsWindow());
         menu.Items.Add("Exit", null, (_, _) => BeginShutdown());
         return menu;
     }
@@ -106,6 +108,13 @@ public sealed class TrayCatApplication : IDisposable
             _statsForm.Close();
             _statsForm.Dispose();
             _statsForm = null;
+        }
+
+        if (_appsForm is { IsDisposed: false })
+        {
+            _appsForm.Close();
+            _appsForm.Dispose();
+            _appsForm = null;
         }
 
         _trayIcon.Visible = false;
@@ -167,6 +176,20 @@ public sealed class TrayCatApplication : IDisposable
 
     private void ShowStatsWindow() => ToggleStatsWindow(Cursor.Position);
 
+    private void ToggleAppsWindow()
+    {
+        if (_appsForm is { IsDisposed: false, Visible: true })
+        {
+            _appsForm.Close();
+            return;
+        }
+
+        _appsForm?.Dispose();
+        _appsForm = new AppsForm(_systemMonitor);
+        _appsForm.FormClosed += (_, _) => _appsForm = null;
+        _appsForm.Show();
+    }
+
     /// <summary>Reads CPU/RAM, updates the tooltip, and switches gait speed if the state changed.</summary>
     private void RefreshLoad()
     {
@@ -213,6 +236,9 @@ public sealed class TrayCatApplication : IDisposable
 
         _statsForm?.Close();
         _statsForm?.Dispose();
+
+        _appsForm?.Close();
+        _appsForm?.Dispose();
 
         // Don't dispose _trayIcon.Icon here - it's one of the shared,
         // cached frames from CatIconFactory, not something this class owns.
