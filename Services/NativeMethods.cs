@@ -48,4 +48,10 @@ internal static class NativeMethods
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     internal static extern IntPtr GetModuleHandle(string? lpModuleName);
+
+    internal const int LvmSetExtendedListViewStyle = 0x1000 + 54;
+    internal const int LwsExDoubleBuffer = 0x00010000;
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    internal static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
 }
