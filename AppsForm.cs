@@ -80,11 +80,13 @@ public sealed class AppsForm : Form
         _selectBrush = new SolidBrush(SelectFill);
         _dividerPen = new Pen(DividerColor, 1f);
 
-        Text = "MeowMeter — Apps";
+        Text = "MeowMeter";
+        ShowIcon = true;
+        Icon = (Icon)AppIcon.Get().Clone();
         Size = new Size(460, 540);
         MinimumSize = new Size(380, 400);
         StartPosition = FormStartPosition.Manual;
-        ShowInTaskbar = false;
+        ShowInTaskbar = true;
         TopMost = true;
         FormBorderStyle = FormBorderStyle.Sizable;
         MaximizeBox = true;
@@ -298,17 +300,6 @@ public sealed class AppsForm : Form
         else
         {
             _animTimer.Stop();
-        }
-    }
-
-    protected override CreateParams CreateParams
-    {
-        get
-        {
-            const int WS_EX_TOOLWINDOW = 0x00000080;
-            var cp = base.CreateParams;
-            cp.ExStyle |= WS_EX_TOOLWINDOW;
-            return cp;
         }
     }
 
