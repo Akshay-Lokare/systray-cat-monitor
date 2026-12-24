@@ -217,7 +217,7 @@ public sealed class StatsForm : Form
     }
 
     private static string FormatVersion(Version? version) =>
-        version is null ? "v2.0.0" : $"v{version.Major}.{version.Minor}.{version.Build}";
+        version is null ? "v2.1.0" : $"v{version.Major}.{version.Minor}.{version.Build}";
 
     private static (string Label, string Value) FormatPower(SystemStats stats)
     {

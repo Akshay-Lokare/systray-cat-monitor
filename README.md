@@ -1,6 +1,6 @@
 # MeowMeter
 
-**v2.0.0** — A small cat in your Windows system tray that runs faster when your PC is busy. Inspired by [RunCat 365](https://github.com/runcat-dev/RunCat365).
+**v2.1.0** — A small cat in your Windows system tray that runs faster when your PC is busy. Inspired by [RunCat 365](https://github.com/runcat-dev/RunCat365).
 
 ---
 
@@ -53,7 +53,7 @@ dotnet run
 ### Stats card (left-click or **Show Stats**)
 
 - Dark-themed popup above the tray with CPU, memory, storage (bars), plus committed memory, processes, network, uptime, battery/power when available.
-- Footer: “The cat is walking/running/sprinting” and version **v2.0.0** (from `MeowMeter.csproj`).
+- Footer: “The cat is walking/running/sprinting” and version **v2.1.0** (from `MeowMeter.csproj`).
 - Sans-serif typography (Segoe UI), labels brighter than values.
 
 ### Apps window (**Show Apps**)
@@ -66,12 +66,16 @@ dotnet run
 
 ---
 
+## What's new in v2.1.0
+
+- **Custom app icon** — heart + cat artwork on the `.exe`, Show Apps title bar, and taskbar.
+- **Show Apps** window title is **MeowMeter** (no “— Apps” suffix); proper taskbar entry with icon.
+
 ## What's new in v2.0.0
 
 - **Show Apps** — per-process CPU and memory with system summary and refresh modes.
 - **Dark UI** for stats and apps windows; redesigned apps summary (wheels instead of bars).
 - **Smoother Live refresh** for apps (background process sampling, less flicker).
-- **Version** bumped to **2.0.0**.
 
 ---
 
