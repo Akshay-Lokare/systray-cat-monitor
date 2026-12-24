@@ -47,7 +47,7 @@ Desktop.ini
 *.dll
 *.pdb
 
-# Draft / generated artwork (shipped sprites live in Assets/Cat/*.png only)
+# Draft artwork (shipped: Assets/Cat/*.png, Assets/icon.png, Assets/icon.ico)
 Assets/**/*.jpg
 Assets/**/*.jpeg
 Assets/Icons/
